@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M00N CHAT OFFICIAL PRETENDO WII U CHAT</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #e0f2fe 0%, #bae6fd 100%);
+      color: #1e293b;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 12px;
+    }
+    .gamepad-frame {
+      width: 100%;
+      max-width: 850px;
+      background: #ffffff;
+      border-radius: 26px;
+      border: 6px solid #009ac7;
+      box-shadow: 0 12px 30px rgba(0, 154, 199, 0.25);
+      padding: 16px;
+      text-align: center;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: linear-gradient(180deg, #00b4e6 0%, #009ac7 100%);
+      color: white;
+      padding: 10px 16px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+    .header h2 { margin: 0; font-size: 17px; letter-spacing: 0.3px; }
+    .badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .badge {
+      font-size: 12px;
+      background: rgba(255,255,255,0.22);
+      padding: 4px 11px;
+      border-radius: 99px;
+      font-weight: bold;
+    }
+    .device-badge { background: #0f172a; color: #38bdf8; }
+    .id-bar {
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      justify-content: center;
+      align-items: center;
+    }
+    input[type="text"] {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 2px solid #94a3b8;
+      font-size: 13px;
+    }
+    button {
+      padding: 8px 13px;
+      border-radius: 99px;
+      border: none;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      background: linear-gradient(180deg, #00b4e6 0%, #009ac7 100%);
+      color: white;
+      box-shadow: 0 3px 0 #00779b;
+    }
+    button:active { transform: translateY(2px); }
+    button.secondary { background: #64748b; box-shadow: 0 3px 0 #475569; }
+    button.active-green { background: #16a34a; box-shadow: 0 3px 0 #15803d; }
+    button.troll { background: #f59e0b; box-shadow: 0 3px 0 #b45309; }
+    button.hangup { background: #ef4444; box-shadow: 0 3px 0 #b91c1c; }
+    .screens {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .video-wrap {
+      position: relative;
+      width: 390px;
+      height: 245px;
+      background: #0f172a;
+      border-radius: 18px;
+      border: 4px solid #cbd5e1;
+      overflow: hidden;
+    }
+    .video-wrap.wiiu-wide {
+      width: 790px;
+      height: 265px;
+    }
+    video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .label {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      background: rgba(0,0,0,0.68);
+      color: white;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      pointer-events: none;
+    }
+    .mic-meter {
+      width: 110px;
+      height: 10px;
+      background: #475569;
+      border-radius: 99px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+    .mic-fill { height: 100%; width: 0%; background: #22c55e; }
+    .speech-bar {
+      background: #0f172a;
+      color: #38bdf8;
+      border: 2px solid #009ac7;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .speech-text { flex: 1; text-align: left; color: #f8fafc; min-width: 200px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 3px solid #cbd5e1;
+      padding: 0;
+      box-shadow: none;
+    }
+    .swatch.selected { border-color: #0f172a; transform: scale(1.12); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="gamepad-frame">
+    <div class="header">
+      <h2>M00N CHAT OFFICIAL PRETENDO WII U CHAT</h2>
+      <div class="badges">
+        <span class="badge device-badge" id="device-badge">Detecting Device...</span>
+        <span class="badge" id="status">Starting...</span>
+      </div>
+    </div>
+
+    <div class="id-bar" id="pc-call-bar">
+      <button type="button" class="active-green" onclick="enableMicAndCam(true)">Enable Mic &amp; Cam</button>
+      <span>My ID: <strong id="my-id">Local Ready</strong></span>
+      <button type="button" class="secondary" onclick="copyId()">Copy ID</button>
+      <input type="text" id="peer-id" placeholder="Friend's Call ID" />
+      <button type="button" onclick="startCall()">Call</button>
+      <button type="button" class="hangup" onclick="endCall()">End</button>
+    </div>
+
+    <div class="speech-bar" id="speech-bar">
+      <button type="button" class="secondary" id="vtt-btn" onclick="toggleVoiceToText()">Voice-to-Text: OFF</button>
+      <div class="speech-text" id="speech-output">Click "Enable Mic &amp; Cam" or "Voice-to-Text" to speak live!</div>
+      <button type="button" onclick="stampLastSpeech()">Stamp Text</button>
+    </div>
+
+    <div class="screens">
+      <div class="video-wrap" id="local-wrap">
+        <video id="local-video" autoplay muted playsinline></video>
+        <span class="label">You <span class="mic-meter"><span class="mic-fill" id="mic-bar"></span></span></span>
+      </div>
+      <div class="video-wrap" id="board-wrap">
+        <video id="remote-video" autoplay playsinline></video>
+        <canvas id="doodle" width="390" height="245"></canvas>
+        <span class="label" id="board-label">Shared Screen &amp; Doodle Board</span>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button type="button" class="swatch selected" style="background:#38bdf8;" onclick="setColor('#38bdf8', this)" title="Cyan"></button>
+      <button type="button" class="swatch" style="background:#ffffff;" onclick="setColor('#ffffff', this)" title="White"></button>
+      <button type="button" class="swatch" style="background:#ef4444;" onclick="setColor('#ef4444', this)" title="Red"></button>
+      <button type="button" class="swatch" style="background:#22c55e;" onclick="setColor('#22c55e', this)" title="Green"></button>
+      <button type="button" class="swatch" style="background:#facc15;" onclick="setColor('#facc15', this)" title="Yellow"></button>
+      <button type="button" class="swatch" style="background:#0f172a;" onclick="setColor('#0f172a', this)" title="Eraser"></button>
+
+      <button type="button" class="secondary" id="size-btn" onclick="toggleSize()">Brush: Medium</button>
+      <button type="button" class="troll" onclick="stampTroll()">Troll Face</button>
+      <button type="button" class="troll" onclick="stampStar()">Star</button>
+      <button type="button" class="secondary" onclick="clearDoodle()">Clear</button>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="chat-msg" placeholder="Type message to post on screen..." />
+      <button type="button" onclick="postTextMessage()">Post Text</button>
+      <button type="button" class="active-green" id="mic-btn" onclick="toggleMic()">Mic: ON</button>
+      <button type="button" class="active-green" id="cam-btn" onclick="toggleCam()">Cam: ON</button>
+      <button type="button" class="secondary" id="share-btn" onclick="shareScreen()">Share Screen</button>
+      <button type="button" class="secondary" id="ctrl-btn" onclick="toggleControl()">Friend Cursor: OFF</button>
+      <button type="button" class="secondary" onclick="switchModeManual()">Switch Layout</button>
+    </div>
+  </div>
+
+  <script>
+    var statusEl = document.getElementById('status');
+    var deviceBadge = document.getElementById('device-badge');
+    var localVideo = document.getElementById('local-video');
+    var remoteVideo = document.getElementById('remote-video');
+    var micBar = document.getElementById('mic-bar');
+    var canvas = document.getElementById('doodle');
+    var ctx = canvas.getContext('2d');
+
+    var localStream = null;
+    var micOn = true;
+    var camOn = true;
+    var allowFriendCursor = false;
+    var isWiiUMode = false;
+    var brushColor = '#38bdf8';
+    var brushSize = 4;
+    var drawing = false;
+    var recognition = null;
+    var vttActive = false;
+    var lastSpoken = "";
+
+    function detectDevice() {
+      var ua = navigator.userAgent || "";
+      if (ua.indexOf("Nintendo WiiU") !== -1 || ua.indexOf("WiiU") !== -1) {
+        deviceBadge.textContent = "Detected: Nintendo Wii U";
+        applyWiiUMode(true);
+      } else if (ua.indexOf("CrOS") !== -1) {
+        deviceBadge.textContent = "Detected: Chromebook";
+        applyWiiUMode(false);
+      } else if (ua.indexOf("Windows") !== -1) {
+        deviceBadge.textContent = "Detected: Windows PC";
+        applyWiiUMode(false);
+      } else {
+        deviceBadge.textContent = "Detected: Web Browser";
+        applyWiiUMode(false);
+      }
+    }
+
+    function applyWiiUMode(enableWiiU) {
+      isWiiUMode = enableWiiU;
+      var localWrap = document.getElementById('local-wrap');
+      var boardWrap = document.getElementById('board-wrap');
+      var pcCallBar = document.getElementById('pc-call-bar');
+      var speechBar = document.getElementById('speech-bar');
+      var micBtn = document.getElementById('mic-btn');
+      var camBtn = document.getElementById('cam-btn');
+      var shareBtn = document.getElementById('share-btn');
+      var ctrlBtn = document.getElementById('ctrl-btn');
+
+      if (enableWiiU) {
+        localWrap.className = "video-wrap hidden";
+        pcCallBar.className = "id-bar hidden";
+        speechBar.className = "speech-bar hidden";
+        micBtn.className = "secondary hidden";
+        camBtn.className = "secondary hidden";
+        shareBtn.className = "secondary hidden";
+        ctrlBtn.className = "secondary hidden";
+        boardWrap.className = "video-wrap wiiu-wide";
+        canvas.width = 790;
+        canvas.height = 265;
+        document.getElementById('board-label').textContent = "Wii U GamePad Touch Board";
+        statusEl.textContent = "Wii U GamePad Ready";
+      } else {
+        localWrap.className = "video-wrap";
+        pcCallBar.className = "id-bar";
+        speechBar.className = "speech-bar";
+        micBtn.className = micOn ? "active-green" : "hangup";
+        camBtn.className = camOn ? "active-green" : "hangup";
+        shareBtn.className = "secondary";
+        ctrlBtn.className = "secondary";
+        boardWrap.className = "video-wrap";
+        canvas.width = 390;
+        canvas.height = 245;
+        document.getElementById('board-label').textContent = "Shared Screen & Doodle Board";
+        enableMicAndCam(false);
+      }
+      resetBrush();
+    }
+
+    function switchModeManual() {
+      applyWiiUMode(!isWiiUMode);
+    }
+
+    function enableMicAndCam(fromUserClick) {
+      if (isWiiUMode) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = "Needs HTTPS / Localhost for Mic & Cam";
+        return;
+      }
+      if (localStream) {
+        localStream.getAudioTracks().forEach(function(t) { t.enabled = true; });
+        localStream.getVideoTracks().forEach(function(t) { t.enabled = true; });
+        micOn = true;
+        camOn = true;
+        updateMediaButtons();
+        statusEl.textContent = "Mic & Cam Active!";
+        return;
+      }
+      statusEl.textContent = "Requesting Mic & Cam...";
+      navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+        .then(function(stream) {
+          localStream = stream;
+          localVideo.srcObject = stream;
+          localVideo.muted = true;
+          localVideo.play();
+          micOn = true;
+          camOn = true;
+          updateMediaButtons();
+          statusEl.textContent = "Mic & Cam LIVE!";
+          setupMicMeter(stream);
+        })
+        .catch(function(err) {
+          // Fallback: try audio-only if camera is busy/missing, or video-only if mic is missing
+          navigator.mediaDevices.getUserMedia({ audio: true })
+            .then(function(audioOnly) {
+              localStream = audioOnly;
+              micOn = true;
+              camOn = false;
+              updateMediaButtons();
+              statusEl.textContent = "Mic LIVE (No Cam Found)";
+              setupMicMeter(audioOnly);
+            })
+            .catch(function() {
+              statusEl.textContent = fromUserClick ? "Allow Mic/Cam in Chrome URL bar!" : "Click 'Enable Mic & Cam'";
+            });
+        });
+    }
+
+    function setupMicMeter(stream) {
+      try {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        var audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        var src = audioCtx.createMediaStreamSource(stream);
+        var analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        var data = new Uint8Array(analyser.frequencyBinCount);
+        function tick() {
+          analyser.getByteFrequencyData(data);
+          var max = 0;
+          for (var i = 0; i < data.length; i++) {
+            if (data[i] > max) max = data[i];
+          }
+          micBar.style.width = micOn ? Math.min(100, Math.round((max / 200) * 100)) + "%" : "0%";
+          requestAnimationFrame(tick);
+        }
+        tick();
+      } catch (e) {}
+    }
+
+    function updateMediaButtons() {
+      var mBtn = document.getElementById('mic-btn');
+      var cBtn = document.getElementById('cam-btn');
+      mBtn.textContent = micOn ? "Mic: ON" : "Mic: MUTED";
+      mBtn.className = micOn ? "active-green" : "hangup";
+      cBtn.textContent = camOn ? "Cam: ON" : "Cam: OFF";
+      cBtn.className = camOn ? "active-green" : "hangup";
+    }
+
+    function toggleMic() {
+      if (!localStream) { enableMicAndCam(true); return; }
+      micOn = !micOn;
+      localStream.getAudioTracks().forEach(function(t) { t.enabled = micOn; });
+      updateMediaButtons();
+    }
+
+    function toggleCam() {
+      if (!localStream) { enableMicAndCam(true); return; }
+      camOn = !camOn;
+      localStream.getVideoTracks().forEach(function(t) { t.enabled = camOn; });
+      updateMediaButtons();
+    }
+
+    function shareScreen() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        statusEl.textContent = "Screen Share needs HTTPS";
+        return;
+      }
+      navigator.mediaDevices.getDisplayMedia({ video: true, audio: true })
+        .then(function(screenStream) {
+          localVideo.srcObject = screenStream;
+          statusEl.textContent = "Sharing Screen!";
+          var track = screenStream.getVideoTracks()[0];
+          track.onended = function() {
+            if (localStream) localVideo.srcObject = localStream;
+            statusEl.textContent = "Screen Share Ended";
+          };
+        })
+        .catch(function() {
+          statusEl.textContent = "Screen Share Canceled";
+        });
+    }
+
+    function toggleControl() {
+      allowFriendCursor = !allowFriendCursor;
+      var btn = document.getElementById('ctrl-btn');
+      btn.textContent = allowFriendCursor ? "Friend Cursor: ON" : "Friend Cursor: OFF";
+      btn.className = allowFriendCursor ? "active-green" : "secondary";
+    }
+
+    function toggleVoiceToText() {
+      var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      var out = document.getElementById('speech-output');
+      var btn = document.getElementById('vtt-btn');
+      if (!SpeechRec) {
+        out.textContent = "Speech recognition requires Chrome or Edge over HTTPS.";
+        return;
+      }
+      if (vttActive && recognition) {
+        vttActive = false;
+        recognition.stop();
+        btn.textContent = "Voice-to-Text: OFF";
+        btn.className = "secondary";
+        return;
+      }
+      recognition = new SpeechRec();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+
+      recognition.onstart = function() {
+        vttActive = true;
+        btn.textContent = "Voice-to-Text: LISTENING";
+        btn.className = "active-green";
+        out.textContent = "Listening... speak now!";
+      };
+      recognition.onresult = function(e) {
+        var text = "";
+        for (var i = e.resultIndex; i < e.results.length; i++) {
+          text += e.results[i][0].transcript;
+          if (e.results[i].isFinal) {
+            lastSpoken = e.results[i][0].transcript.trim();
+            drawTextOnCanvas(lastSpoken);
+          }
+        }
+        out.textContent = text || "Listening...";
+      };
+      recognition.onerror = function(e) {
+        out.textContent = "Voice error (" + e.error + ") - open over HTTPS / GitHub Pages!";
+        vttActive = false;
+        btn.textContent = "Voice-to-Text: OFF";
+        btn.className = "secondary";
+      };
+      recognition.onend = function() {
+        if (vttActive) {
+          try { recognition.start(); } catch (err) {}
+        }
+      };
+      recognition.start();
+    }
+
+    function stampLastSpeech() {
+      if (lastSpoken) drawTextOnCanvas(lastSpoken);
+    }
+
+    function resetBrush() {
+      ctx.strokeStyle = brushColor;
+      ctx.lineWidth = brushSize;
+      ctx.lineCap = 'round';
+    }
+
+    function setColor(col, el) {
+      brushColor = col;
+      resetBrush();
+      var all = document.querySelectorAll('.swatch');
+      for (var i = 0; i < all.length; i++) all[i].classList.remove('selected');
+      if (el) el.classList.add('selected');
+    }
+
+    function toggleSize() {
+      var btn = document.getElementById('size-btn');
+      if (brushSize === 4) {
+        brushSize = 10;
+        btn.textContent = "Brush: Thick";
+      } else if (brushSize === 10) {
+        brushSize = 2;
+        btn.textContent = "Brush: Thin";
+      } else {
+        brushSize = 4;
+        btn.textContent = "Brush: Medium";
+      }
+      resetBrush();
+    }
+
+    function getPos(e) {
+      var r = canvas.getBoundingClientRect();
+      var cx = e.touches ? e.touches[0].clientX : e.clientX;
+      var cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (cx - r.left) * (canvas.width / r.width),
+        y: (cy - r.top) * (canvas.height / r.height)
+      };
+    }
+
+    function startDraw(e) {
+      if (e.preventDefault) e.preventDefault();
+      drawing = true;
+      resetBrush();
+      var p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    }
+    function moveDraw(e) {
+      if (e.preventDefault) e.preventDefault();
+      var p = getPos(e);
+      if (allowFriendCursor && !drawing) {
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (!drawing) return;
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }
+    function endDraw() { drawing = false; }
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', moveDraw);
+    canvas.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('mouseleave', endDraw);
+    canvas.addEventListener('touchstart', startDraw);
+    canvas.addEventListener('touchmove', moveDraw);
+    canvas.addEventListener('touchend', endDraw);
+
+    function stampTroll() {
+      var cx = canvas.width / 2;
+      var cy = canvas.height / 2;
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 44, 35, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(cx - 22, cy - 12, 13, 6);
+      ctx.fillRect(cx + 9, cy - 12, 13, 6);
+      ctx.beginPath();
+      ctx.arc(cx, cy + 4, 24, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      for (var x = -18; x <= 14; x += 8) ctx.fillRect(cx + x, cy + 9, 5, 8);
+      ctx.restore();
+    }
+
+    function stampStar() {
+      var cx = canvas.width / 2 + 55;
+      var cy = canvas.height / 2;
+      ctx.save();
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (var i = 0; i < 5; i++) {
+        ctx.lineTo(cx + Math.cos((18 + i * 72) * Math.PI / 180) * 26, cy - Math.sin((18 + i * 72) * Math.PI / 180) * 26);
+        ctx.lineTo(cx + Math.cos((54 + i * 72) * Math.PI / 180) * 11, cy - Math.sin((54 + i * 72) * Math.PI / 180) * 11);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawTextOnCanvas(msg) {
+      if (!msg) return;
+      ctx.save();
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 4;
+      var y = 32 + Math.floor(Math.random() * (canvas.height - 65));
+      ctx.strokeText(msg, 18, y);
+      ctx.fillText(msg, 18, y);
+      ctx.restore();
+    }
+
+    function postTextMessage() {
+      var inp = document.getElementById('chat-msg');
+      drawTextOnCanvas(inp.value.trim());
+      inp.value = "";
+    }
+
+    function clearDoodle() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function copyId() {
+      var temp = document.createElement('textarea');
+      temp.value = document.getElementById('my-id').textContent;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      statusEl.textContent = "Copied ID!";
+    }
+
+    function startCall() { statusEl.textContent = "Host on HTTPS with PeerJS for live calls"; }
+    function endCall() { remoteVideo.srcObject = null; statusEl.textContent = "Call Ended"; }
+
+    detectDevice();
+  </script>
+</body>
+</html>
